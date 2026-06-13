@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>二职欢迎你</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #000;
+            font-family: "微软雅黑", sans-serif;
+            overflow: hidden;
+        }
+        /* 通用页面样式 */
+        .page {
+            text-align: center;
+            color: white;
+        }
+        .page h1 {
+            font-size: 28px;
+            margin-bottom: 40px;
+        }
+        .btn-group {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+        }
+        button {
+            padding: 12px 30px;
+            font-size: 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            /* 按钮心跳动画 */
+            animation: btnBeat 1.2s ease-in-out infinite;
+            transition: all 0.2s;
+        }
+        .yesBtn {
+            background-color: #ff6b81;
+            color: white;
+        }
+        .noBtn {
+            background-color: #ccc;
+            color: #333;
+        }
+
+        /* 按钮心跳动画 */
+        @keyframes btnBeat {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.08);
+            }
+        }
+
+        /* 页面默认隐藏，只显示第一页 */
+        #page2, #welcomeScreen {
+            display: none;
+        }
+
+        /* 最终欢迎页面 */
+        #welcomeScreen {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+        /* 中间爱心区域 */
+        .center-box {
+            position: absolute;
+            left: 50%;
+            top: 40%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 10;
+        }
+        /* 跳动爱心 */
+        .heart {
+            width: 150px;
+            height: 150px;
+            background-color: #ff6b81;
+            position: relative;
+            margin: 0 auto 30px;
+            transform: rotate(-45deg);
+            animation: heartbeat 1s infinite alternate;
+        }
+        .heart::before, .heart::after {
+            content: "";
+            width: 150px;
+            height: 150px;
+            background-color: #ff6b81;
+            border-radius: 50%;
+            position: absolute;
+        }
+        .heart::before {
+            top: -75px;
+            left: 0;
+        }
+        .heart::after {
+            left: 75px;
+            top: 0;
+        }
+        @keyframes heartbeat {
+            from {
+                transform: rotate(-45deg) scale(1);
+            }
+            to {
+                transform: rotate(-45deg) scale(1.1);
+            }
+        }
+        /* 爱心下方固定文字 */
+        .fixed-text {
+            font-size: 26px;
+            color: #fff;
+            letter-spacing: 2px;
+        }
+        /* 全屏飘动文字 渐变+变色动画 */
+        .float-text {
+            position: absolute;
+            bottom: -50px;
+            font-size: 22px;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff6b81, #ffd700, #4ecdc4, #a78bfa, #ff6b81);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            color: transparent;
+            animation: floatUp linear infinite, colorChange 4s ease infinite;
+            white-space: nowrap;
+        }
+        /* 文字向上飘动 */
+        @keyframes floatUp {
+            to {
+                transform: translateY(-110vh);
+                opacity: 0;
+            }
+        }
+        /* 渐变颜色流动变色 */
+        @keyframes colorChange {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 第一页 -->
+    <div id="page1" class="page">
+        <h1>你愿意来柳州二职校吗？</h1>
+        <div class="btn-group">
+            <button class="yesBtn" id="yes1">愿意！</button>
+            <button class="noBtn" id="no1">拒绝</button>
+        </div>
+    </div>
+
+    <!-- 第二页 -->
+    <div id="page2" class="page">
+        <h1>那来计算机人工智能专业好么🥺🥺🥺</h1>
+        <div class="btn-group">
+            <button class="yesBtn" id="yes2">好</button>
+            <button class="noBtn" id="no2">不好</button>
+        </div>
+    </div>
+
+    <!-- 最终爱心欢迎页 -->
+    <div id="welcomeScreen">
+        <div class="center-box">
+            <div class="heart"></div>
+            <div class="fixed-text">人工智能专业欢迎你</div>
+        </div>
+    </div>
+
+    <script>
+        // 获取元素
+        const page1 = document.getElementById('page1');
+        const page2 = document.getElementById('page2');
+        const welcome = document.getElementById('welcomeScreen');
+
+        const yes1 = document.getElementById('yes1');
+        const no1 = document.getElementById('no1');
+        const yes2 = document.getElementById('yes2');
+        const no2 = document.getElementById('no2');
+
+        let timer1 = null, timer2 = null;
+
+        // 按钮随机移动函数
+        function moveBtn(btn) {
+            const maxX = window.innerWidth - btn.offsetWidth;
+            const maxY = window.innerHeight - btn.offsetHeight;
+            let rX = Math.random() * maxX;
+            let rY = Math.random() * maxY;
+            btn.style.position = 'fixed';
+            btn.style.left = rX + 'px';
+            btn.style.top = rY + 'px';
+        }
+
+        // 打开最终欢迎页
+        function openWelcome() {
+            // 清空所有定时器
+            if(timer1) clearInterval(timer1);
+            if(timer2) clearInterval(timer2);
+            page1.style.display = 'none';
+            page2.style.display = 'none';
+            welcome.style.display = 'block';
+            startFloatingText();
+        }
+
+        // ========== 第一页逻辑 ==========
+        // 第一页 愿意 → 跳转第二页
+        yes1.addEventListener('click', () => {
+            page1.style.display = 'none';
+            page2.style.display = 'block';
+        });
+
+        // 第一页 拒绝：点击后无限乱跑
+        no1.addEventListener('click', () => {
+            moveBtn(no1);
+            if(!timer1){
+                timer1 = setInterval(()=>{ moveBtn(no1); }, 300);
+            }
+        });
+
+        // ========== 第二页逻辑 ==========
+        // 第二页 好 → 跳转最终页
+        yes2.addEventListener('click', openWelcome);
+
+        // 第二页 不好：点击就移动一次，且第一次点击后开启无限循环
+        no2.addEventListener('click', () => {
+            // 每次点击都立刻移动一次
+            moveBtn(no2);
+            // 仅第一次点击时开启无限循环
+            if(!timer2){
+                timer2 = setInterval(()=>{ moveBtn(no2); }, 300);
+            }
+        });
+
+        // 生成全屏飘动文字（不堆积、渐变变色）
+        function startFloatingText() {
+            const showText = "人工智能专业欢迎你";
+            setInterval(() => {
+                const textEl = document.createElement('div');
+                textEl.className = 'float-text';
+                textEl.textContent = showText;
+
+                const leftPos = Math.random() * 95;
+                textEl.style.left = `${leftPos}%`;
+
+                const runTime = 7 + Math.random() * 7;
+                textEl.style.animationDuration = `${runTime}s`;
+
+                welcome.appendChild(textEl);
+
+                setTimeout(() => {
+                    textEl.remove();
+                }, runTime * 1000);
+            }, 500);
+        }
+    </script>
+</body>
+</html>
